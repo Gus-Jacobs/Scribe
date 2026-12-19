@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import ReactDOM from 'react-dom';
-import { Editor, Range } from 'slate';
+import { Editor, Range, Text, Transforms } from 'slate';
 import { useFocused, useSlate } from 'slate-react';
 import {
   Bold,
@@ -16,12 +16,12 @@ import {
   RemoveFormatting,
 } from 'lucide-react';
 import { MarkFormat } from '../CustomTypes';
+import { setParagraphStyle } from './commands';
 import {
   isBlockActive,
   isLinkActive,
   isMarkActive,
   insertLink,
-  toggleBlock,
   toggleMark,
   unwrapLink,
 } from './formatting';
@@ -77,6 +77,8 @@ const FloatingToolbar = () => {
     setLinkOpen(false);
   };
 
+  // Runs after every render on purpose: it repositions the toolbar to follow the selection.
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   useEffect(() => {
     const el = ref.current;
     if (!el) return;
@@ -145,21 +147,21 @@ const FloatingToolbar = () => {
       <ToolbarButton
         active={isBlockActive(editor, 'heading-one')}
         label="Heading 1"
-        onAction={() => toggleBlock(editor, 'heading-one')}
+        onAction={() => setParagraphStyle(editor, isBlockActive(editor, 'heading-one') ? 'paragraph' : 'heading-one')}
       >
         <Heading1 size={15} />
       </ToolbarButton>
       <ToolbarButton
         active={isBlockActive(editor, 'heading-two')}
         label="Heading 2"
-        onAction={() => toggleBlock(editor, 'heading-two')}
+        onAction={() => setParagraphStyle(editor, isBlockActive(editor, 'heading-two') ? 'paragraph' : 'heading-two')}
       >
         <Heading2 size={15} />
       </ToolbarButton>
       <ToolbarButton
         active={isBlockActive(editor, 'block-quote')}
         label="Quote"
-        onAction={() => toggleBlock(editor, 'block-quote')}
+        onAction={() => setParagraphStyle(editor, isBlockActive(editor, 'block-quote') ? 'paragraph' : 'block-quote')}
       >
         <TextQuote size={15} />
       </ToolbarButton>
@@ -266,10 +268,12 @@ const FloatingToolbar = () => {
       <ToolbarButton
         label="Clear formatting"
         onAction={() => {
-          const marks = Editor.marks(editor);
-          if (marks) {
-            Object.keys(marks).forEach(key => Editor.removeMark(editor, key));
-          }
+          // Remove every character style from the whole selection.
+          Transforms.unsetNodes(
+            editor,
+            ['bold', 'italic', 'underline', 'strikethrough', 'code', 'fontFamily', 'fontSize', 'color', 'backgroundColor', 'superscript', 'subscript'],
+            { match: Text.isText, split: true }
+          );
         }}
       >
         <RemoveFormatting size={15} />

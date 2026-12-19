@@ -9,7 +9,10 @@ export interface BlockProps {
   align?: AlignType;
   indent?: number;
   lineHeight?: number;
+  /** Outdent the first line ("hanging" indent, e.g. Works Cited entries). */
   hangingIndent?: boolean;
+  /** Indent only the first line by one step (0.5in). */
+  firstLineIndent?: boolean;
 }
 
 // Void elements still carry a text child (Slate requirement); its content is ignored.
@@ -30,6 +33,13 @@ export type HeadingOneElement = { type: 'heading-one'; id?: string; children: In
 export type HeadingTwoElement = { type: 'heading-two'; id?: string; children: InlineDescendant[] } & BlockProps;
 export type HeadingThreeElement = { type: 'heading-three'; id?: string; children: InlineDescendant[] } & BlockProps;
 export type BlockQuoteElement = { type: 'block-quote'; children: InlineDescendant[] } & BlockProps;
+
+/** A to-do line with a clickable checkbox. */
+export type CheckListItemElement = {
+  type: 'check-list-item';
+  checked: boolean;
+  children: InlineDescendant[];
+} & BlockProps;
 
 export type ListItemElement = { type: 'list-item'; children: (InlineDescendant | CustomElement)[] } & BlockProps;
 export type BulletedListElement = { type: 'bulleted-list'; children: ListItemElement[] } & BlockProps;
@@ -73,6 +83,7 @@ export type CustomElement =
   | BulletedListElement
   | NumberedListElement
   | ListItemElement
+  | CheckListItemElement
   | LinkElement
   | ImageElement
   | HorizontalRuleElement

@@ -50,7 +50,7 @@ const ensureRuntime = (): void => {
   }
 };
 
-/* eslint-disable @typescript-eslint/no-explicit-any */
+ 
 // Locate pdf.js's ESM entry as a real filesystem path. In the packaged app it
 // lives unpacked beside the asar (copied in by forge's packageAfterCopy hook);
 // in dev it resolves from node_modules. We import it by file:// URL so Node's
@@ -101,7 +101,7 @@ const loadPdfParse = (): PdfParseCtor => {
   PdfParse = mod.PDFParse;
   return PdfParse;
 };
-/* eslint-enable @typescript-eslint/no-explicit-any */
+ 
 
 // --- Font / text helpers -------------------------------------------------
 const mapFont = (family: string | undefined): string | undefined => {
@@ -123,11 +123,11 @@ interface Line { y: number; left: number; right: number; size: number; glyphs: G
 const sameStyle = (a: CustomText, b: CustomText): boolean =>
   !!a.bold === !!b.bold && !!a.italic === !!b.italic && a.fontFamily === b.fontFamily && a.fontSize === b.fontSize;
 
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
+ 
 const buildLines = (textContent: any): Line[] => {
   const styles = textContent.styles ?? {};
   const lines: Line[] = [];
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+   
   for (const it of textContent.items as any[]) {
     if (typeof it.str !== 'string' || it.str === '') continue;
     const t = it.transform as number[];

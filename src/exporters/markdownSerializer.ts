@@ -76,8 +76,19 @@ const serializeList = (
     )
     .join('\n');
 
+/**
+ * Markdown treats 4 leading spaces as a code block and collapses runs of
+ * spaces; keep the writer's spacing with non-breaking spaces instead.
+ */
+const keepLeadingSpace = (text: string): string =>
+  text
+    .replace(/^[ \t]+/, lead => lead.replace(/\t/g, '    ').replace(/ /g, '\u00a0'))
+    .replace(/ {2,}/g, run => '\u00a0'.repeat(run.length));
+
 const serializeBlock = (node: CustomElement): string => {
   switch (node.type) {
+    case 'check-list-item':
+      return `- [${node.checked ? 'x' : ' '}] ${inline(node.children as SlateNode[])}`;
     case 'heading-one':
       return `# ${inline(node.children as SlateNode[])}`;
     case 'heading-two':
@@ -116,16 +127,23 @@ const serializeBlock = (node: CustomElement): string => {
     case 'table-of-contents':
       return '';
     default:
-      return inline(((node as { children?: SlateNode[] }).children ?? []) as SlateNode[]);
+      return keepLeadingSpace(inline(((node as { children?: SlateNode[] }).children ?? []) as SlateNode[]));
   }
 };
 
-export const generateMarkdownString = (nodes: SlateNode[]): string =>
-  nodes
-    .filter((n): n is CustomElement => !isText(n))
-    .map(serializeBlock)
-    .filter(block => block !== '')
-    .join('\n\n') + '\n';
+export const generateMarkdownString = (nodes: SlateNode[]): string => {
+  const blocks = nodes.filter((n): n is CustomElement => !isText(n));
+  let out = '';
+  blocks.forEach((block, i) => {
+    const text = serializeBlock(block);
+    if (text === '') return;
+    // Consecutive checklist items form one task list (single line breaks).
+    const prev = blocks[i - 1];
+    const sep = out === '' ? '' : prev?.type === 'check-list-item' && block.type === 'check-list-item' ? '\n' : '\n\n';
+    out += sep + text;
+  });
+  return out + '\n';
+};
 
 /** Plain-text export: document text with structure flattened to lines. */
 export const generatePlainTextString = (nodes: SlateNode[]): string => {
@@ -150,6 +168,10 @@ export const generatePlainTextString = (nodes: SlateNode[]): string => {
         const marker = node.type === 'numbered-list' ? `${i + 1}. ` : '- ';
         lines.push(marker + walk(item).trim());
       });
+      continue;
+    }
+    if (node.type === 'check-list-item') {
+      lines.push(`[${node.checked ? 'x' : ' '}] ${walk(node)}`);
       continue;
     }
     if (node.type === 'horizontal-rule' || node.type === 'page-break') {

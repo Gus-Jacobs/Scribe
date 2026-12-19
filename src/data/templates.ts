@@ -1,0 +1,310 @@
+/**
+ * Built-in document templates (File → New / Templates). Each is plain Slate
+ * JSON; they are deep-cloned before use so edits never mutate them.
+ */
+
+ 
+export const templates: Record<string, unknown[]> = {
+    'Blank': [{ type: 'paragraph', children: [{ text: '' }] }],
+    'Software Spec': [
+        { type: 'heading-one', align: 'left', children: [{ text: 'Software Requirements Specification', fontFamily: 'Helvetica', fontSize: 24, bold: true }] },
+        { type: 'paragraph', children: [{ text: 'Project Name: ', bold: true, fontFamily: 'Helvetica' }, { text: '[Insert App/Project Name]', fontFamily: 'Helvetica', color: '#6b7280' }] },
+        { type: 'paragraph', children: [{ text: 'Version: ', bold: true, fontFamily: 'Helvetica' }, { text: '1.0.0', fontFamily: 'Helvetica' }] },
+        { type: 'horizontal-rule', children: [{ text: '' }] },
+        { type: 'table-of-contents', children: [{ text: '' }] },
+        { type: 'heading-two', children: [{ text: '1. Overview', fontFamily: 'Helvetica', fontSize: 18, bold: true }] },
+        { type: 'paragraph', children: [{ text: 'A brief description of the software, its purpose, and the target audience. Define the problem this application solves.', fontFamily: 'Helvetica' }] },
+        { type: 'heading-two', children: [{ text: '2. System Architecture', fontFamily: 'Helvetica', fontSize: 18, bold: true }] },
+        { type: 'bulleted-list', children: [
+            { type: 'list-item', children: [{ type: 'paragraph', children: [{ text: 'Frontend:', bold: true }, { text: ' [e.g., React, Tailwind]' }] }] },
+            { type: 'list-item', children: [{ type: 'paragraph', children: [{ text: 'Backend:', bold: true }, { text: ' [e.g., Node.js, Express]' }] }] },
+            { type: 'list-item', children: [{ type: 'paragraph', children: [{ text: 'Database:', bold: true }, { text: ' [e.g., PostgreSQL, MongoDB]' }] }] }
+        ]},
+        { type: 'heading-two', children: [{ text: '3. Core Features', fontFamily: 'Helvetica', fontSize: 18, bold: true }] },
+        { type: 'numbered-list', children: [
+            { type: 'list-item', children: [{ type: 'paragraph', children: [{ text: 'User Authentication (OAuth2)' }] }] },
+            { type: 'list-item', children: [{ type: 'paragraph', children: [{ text: 'Real-time data synchronization' }] }] },
+        ]},
+        { type: 'heading-two', children: [{ text: '4. Security & Compliance', fontFamily: 'Helvetica', fontSize: 18, bold: true }] },
+        { type: 'paragraph', children: [{ text: 'Detail data encryption at rest and in transit, plus any relevant standards.', fontFamily: 'Helvetica' }] },
+        { type: 'heading-two', children: [{ text: '5. Milestones', fontFamily: 'Helvetica', fontSize: 18, bold: true }] },
+        { type: 'table', children: [
+            { type: 'table-row', children: [
+                { type: 'table-cell', header: true, backgroundColor: '#f3f4f6', children: [{ text: 'Milestone', bold: true }] },
+                { type: 'table-cell', header: true, backgroundColor: '#f3f4f6', children: [{ text: 'Owner', bold: true }] },
+                { type: 'table-cell', header: true, backgroundColor: '#f3f4f6', children: [{ text: 'Target', bold: true }] },
+            ]},
+            { type: 'table-row', children: [
+                { type: 'table-cell', children: [{ text: 'MVP feature-complete' }] },
+                { type: 'table-cell', children: [{ text: '' }] },
+                { type: 'table-cell', children: [{ text: '' }] },
+            ]},
+            { type: 'table-row', children: [
+                { type: 'table-cell', children: [{ text: 'Beta release' }] },
+                { type: 'table-cell', children: [{ text: '' }] },
+                { type: 'table-cell', children: [{ text: '' }] },
+            ]},
+        ]},
+    ],
+    'Business Memo': [
+        { type: 'heading-one', align: 'center', children: [{ text: 'MEMORANDUM', fontFamily: 'Arial', fontSize: 24, bold: true, tracking: 'widest' }] },
+        { type: 'horizontal-rule', children: [{ text: '' }] },
+        { type: 'paragraph', children: [{ text: 'TO: ', bold: true, fontFamily: 'Arial' }, { text: '[Recipient Name/Team]', fontFamily: 'Arial' }] },
+        { type: 'paragraph', children: [{ text: 'FROM: ', bold: true, fontFamily: 'Arial' }, { text: '[Your Name/Title]', fontFamily: 'Arial' }] },
+        { type: 'paragraph', children: [{ text: 'DATE: ', bold: true, fontFamily: 'Arial' }, { text: new Date().toLocaleDateString(), fontFamily: 'Arial' }] },
+        { type: 'paragraph', children: [{ text: 'SUBJECT: ', bold: true, fontFamily: 'Arial' }, { text: '[Clear, concise subject line]', fontFamily: 'Arial' }] },
+        { type: 'horizontal-rule', children: [{ text: '' }] },
+        { type: 'paragraph', children: [{ text: 'I. Summary', bold: true, fontFamily: 'Arial', fontSize: 14 }] },
+        { type: 'paragraph', children: [{ text: 'State the purpose of this memo directly. What is the issue, and what action is required?', fontFamily: 'Arial' }] },
+        { type: 'paragraph', children: [{ text: 'II. Background / Context', bold: true, fontFamily: 'Arial', fontSize: 14 }] },
+        { type: 'paragraph', children: [{ text: 'Provide the necessary context for the decision or update. Keep it strictly professional and fact-based.', fontFamily: 'Arial' }] },
+        { type: 'paragraph', children: [{ text: 'III. Action Items', bold: true, fontFamily: 'Arial', fontSize: 14 }] },
+        { type: 'bulleted-list', children: [
+            { type: 'list-item', children: [{ type: 'paragraph', children: [{ text: '[Action item 1]' }] }] },
+            { type: 'list-item', children: [{ type: 'paragraph', children: [{ text: '[Action item 2]' }] }] }
+        ]},
+    ],
+    'MLA Style': [
+        { type: 'paragraph', align: 'left', lineHeight: 2, children: [{ text: '[Your Name]', fontFamily: 'Times New Roman', fontSize: 12 }] },
+        { type: 'paragraph', align: 'left', lineHeight: 2, children: [{ text: '[Instructor Name]', fontFamily: 'Times New Roman', fontSize: 12 }] },
+        { type: 'paragraph', align: 'left', lineHeight: 2, children: [{ text: '[Course Name]', fontFamily: 'Times New Roman', fontSize: 12 }] },
+        { type: 'paragraph', align: 'left', lineHeight: 2, children: [{ text: '[Date]', fontFamily: 'Times New Roman', fontSize: 12 }] },
+        { type: 'paragraph', align: 'center', lineHeight: 2, children: [{ text: 'Title of Paper', fontFamily: 'Times New Roman', fontSize: 12, bold: true }] },
+        { type: 'paragraph', align: 'left', firstLineIndent: true, lineHeight: 2, children: [{ text: 'Start typing your paper here. The paper should be double-spaced. Press Tab at the start of a paragraph to indent its first line.', fontFamily: 'Times New Roman', fontSize: 12 }] },
+        { type: 'page-break', children: [{ text: '' }] },
+        { type: 'heading-one', align: 'center', children: [{ text: 'Works Cited', fontFamily: 'Times New Roman', fontSize: 12, bold: true }] },
+        { type: 'paragraph', align: 'left', lineHeight: 2, hangingIndent: true, children: [{ text: '[Author Last Name], [First Name]. "', fontFamily: 'Times New Roman', fontSize: 12 }, { text: 'Title of Source', italic: true, fontFamily: 'Times New Roman', fontSize: 12 }, { text: '." Publisher, Year.', fontFamily: 'Times New Roman', fontSize: 12 }] },
+    ],
+    'Résumé': [
+        { type: 'heading-one', align: 'center', children: [{ text: '[FIRSTNAME] [LASTNAME]', bold: true, fontFamily: 'Helvetica', fontSize: 28 }] },
+        { type: 'paragraph', align: 'center', children: [{ text: 'City, State | Phone | Email | LinkedIn/Portfolio', fontFamily: 'Helvetica', fontSize: 11, color: '#4b5563' }] },
+        { type: 'horizontal-rule', children: [{ text: '' }] },
+        { type: 'heading-two', children: [{ text: 'PROFESSIONAL SUMMARY', fontFamily: 'Helvetica', bold: true, fontSize: 14 }] },
+        { type: 'paragraph', children: [{ text: 'A highly motivated professional with experience in [Field/Industry]. Proven track record of delivering high-quality results, optimizing workflows, and driving project success. Strong technical background combined with excellent communication skills.', fontFamily: 'Helvetica', fontSize: 11 }] },
+        { type: 'heading-two', children: [{ text: 'EXPERIENCE', fontFamily: 'Helvetica', bold: true, fontSize: 14 }] },
+        { type: 'paragraph', children: [{ text: 'Company Name', bold: true, fontFamily: 'Helvetica', fontSize: 12 }, { text: ' — City, State', fontFamily: 'Helvetica', fontSize: 11 }] },
+        { type: 'paragraph', children: [{ text: 'Job Title', italic: true, fontFamily: 'Helvetica', fontSize: 11 }, { text: ' (Month Year – Present)', fontFamily: 'Helvetica', fontSize: 11, color: '#6b7280' }] },
+        { type: 'bulleted-list', children: [
+            { type: 'list-item', children: [{ type: 'paragraph', children: [{ text: 'Spearheaded the development of [Project], resulting in a 20% increase in efficiency.', fontFamily: 'Helvetica', fontSize: 11 }] }] },
+            { type: 'list-item', children: [{ type: 'paragraph', children: [{ text: 'Collaborated with cross-functional teams to identify and resolve critical system bugs.', fontFamily: 'Helvetica', fontSize: 11 }] }] }
+        ]},
+        { type: 'heading-two', children: [{ text: 'EDUCATION', fontFamily: 'Helvetica', bold: true, fontSize: 14 }] },
+        { type: 'paragraph', children: [{ text: 'University Name', bold: true, fontFamily: 'Helvetica', fontSize: 12 }, { text: ' — City, State', fontFamily: 'Helvetica', fontSize: 11 }] },
+        { type: 'paragraph', children: [{ text: 'Degree in [Field of Study]', italic: true, fontFamily: 'Helvetica', fontSize: 11 }, { text: ' (Expected Grad Year)', fontFamily: 'Helvetica', fontSize: 11, color: '#6b7280' }] },
+        { type: 'heading-two', children: [{ text: 'SKILLS', fontFamily: 'Helvetica', bold: true, fontSize: 14 }] },
+        { type: 'bulleted-list', children: [
+            { type: 'list-item', children: [{ text: 'Technical: ', bold: true, fontFamily: 'Helvetica', fontSize: 11 }, { text: '[Languages, tools, frameworks]', fontFamily: 'Helvetica', fontSize: 11 }] },
+            { type: 'list-item', children: [{ text: 'Professional: ', bold: true, fontFamily: 'Helvetica', fontSize: 11 }, { text: '[Leadership, communication, domain expertise]', fontFamily: 'Helvetica', fontSize: 11 }] },
+        ]},
+    ],
+    'Academic Essay': [
+        { type: 'heading-one', align: 'center', children: [{ text: '[Essay Title]', fontFamily: 'Times New Roman', fontSize: 18, bold: true }] },
+        { type: 'paragraph', align: 'center', children: [{ text: '[Your Name] — [Course] — [Date]', fontFamily: 'Times New Roman', fontSize: 12, color: '#6b7280' }] },
+        { type: 'table-of-contents', children: [{ text: '' }] },
+        { type: 'heading-two', children: [{ text: 'Introduction', fontFamily: 'Times New Roman', fontSize: 14, bold: true }] },
+        { type: 'paragraph', firstLineIndent: true, lineHeight: 2, children: [{ text: 'Open with context and narrow to your thesis statement. The final sentence of this paragraph should state your argument plainly.', fontFamily: 'Times New Roman', fontSize: 12 }] },
+        { type: 'heading-two', children: [{ text: 'Body', fontFamily: 'Times New Roman', fontSize: 14, bold: true }] },
+        { type: 'paragraph', firstLineIndent: true, lineHeight: 2, children: [{ text: 'Each paragraph should advance one claim, supported by evidence and a citation.', fontFamily: 'Times New Roman', fontSize: 12 }] },
+        { type: 'heading-two', children: [{ text: 'Conclusion', fontFamily: 'Times New Roman', fontSize: 14, bold: true }] },
+        { type: 'paragraph', firstLineIndent: true, lineHeight: 2, children: [{ text: 'Restate the thesis in light of the evidence and close with the broader significance.', fontFamily: 'Times New Roman', fontSize: 12 }] },
+        { type: 'page-break', children: [{ text: '' }] },
+        { type: 'heading-two', align: 'center', children: [{ text: 'References', fontFamily: 'Times New Roman', fontSize: 14, bold: true }] },
+        { type: 'paragraph', lineHeight: 2, hangingIndent: true, children: [{ text: '[Author]. ([Year]). ', fontFamily: 'Times New Roman', fontSize: 12 }, { text: 'Title of work', italic: true, fontFamily: 'Times New Roman', fontSize: 12 }, { text: '. Publisher.', fontFamily: 'Times New Roman', fontSize: 12 }] },
+    ],
+    'Business Letter': [
+        { type: 'paragraph', children: [{ text: '[Your Name]', fontFamily: 'Georgia', fontSize: 12 }] },
+        { type: 'paragraph', children: [{ text: '[Street Address]', fontFamily: 'Georgia', fontSize: 12 }] },
+        { type: 'paragraph', children: [{ text: '[City, State ZIP]', fontFamily: 'Georgia', fontSize: 12 }] },
+        { type: 'paragraph', children: [{ text: new Date().toLocaleDateString(undefined, { year: 'numeric', month: 'long', day: 'numeric' }), fontFamily: 'Georgia', fontSize: 12 }] },
+        { type: 'paragraph', children: [{ text: '' }] },
+        { type: 'paragraph', children: [{ text: '[Recipient Name]', fontFamily: 'Georgia', fontSize: 12 }] },
+        { type: 'paragraph', children: [{ text: '[Title, Company]', fontFamily: 'Georgia', fontSize: 12 }] },
+        { type: 'paragraph', children: [{ text: '[Company Address]', fontFamily: 'Georgia', fontSize: 12 }] },
+        { type: 'paragraph', children: [{ text: '' }] },
+        { type: 'paragraph', children: [{ text: 'Dear [Recipient Name],', fontFamily: 'Georgia', fontSize: 12 }] },
+        { type: 'paragraph', children: [{ text: 'State the purpose of your letter in the opening sentence. Keep the first paragraph short and direct.', fontFamily: 'Georgia', fontSize: 12 }] },
+        { type: 'paragraph', children: [{ text: 'Use the middle paragraphs to provide supporting detail — the facts, dates, and specifics the recipient needs in order to act.', fontFamily: 'Georgia', fontSize: 12 }] },
+        { type: 'paragraph', children: [{ text: 'Close by stating the action you are requesting and how you can be reached.', fontFamily: 'Georgia', fontSize: 12 }] },
+        { type: 'paragraph', children: [{ text: '' }] },
+        { type: 'paragraph', children: [{ text: 'Sincerely,', fontFamily: 'Georgia', fontSize: 12 }] },
+        { type: 'paragraph', children: [{ text: '' }] },
+        { type: 'paragraph', children: [{ text: '[Your Name]', fontFamily: 'Georgia', fontSize: 12 }] },
+    ],
+    'Novel Chapter': [
+        { type: 'heading-one', align: 'center', children: [{ text: 'Chapter One', fontFamily: 'Garamond', fontSize: 22 }] },
+        { type: 'paragraph', align: 'center', children: [{ text: '[Chapter Subtitle — optional]', italic: true, fontFamily: 'Garamond', fontSize: 13, color: '#6b7280' }] },
+        { type: 'paragraph', children: [{ text: '' }] },
+        { type: 'paragraph', firstLineIndent: true, lineHeight: 1.5, children: [{ text: 'The opening line earns the reader’s attention. Begin in motion — in a scene, not a summary.', fontFamily: 'Garamond', fontSize: 13 }] },
+        { type: 'paragraph', firstLineIndent: true, lineHeight: 1.5, children: [{ text: 'Indent each new paragraph and keep the prose 1.5-spaced for comfortable drafting. Use the horizontal rule below to mark a scene break.', fontFamily: 'Garamond', fontSize: 13 }] },
+        { type: 'horizontal-rule', children: [{ text: '' }] },
+        { type: 'paragraph', firstLineIndent: true, lineHeight: 1.5, children: [{ text: 'A new scene begins here.', fontFamily: 'Garamond', fontSize: 13 }] },
+    ],
+    'Meeting Notes': [
+        { type: 'heading-one', children: [{ text: 'Meeting Notes', fontFamily: 'Helvetica', fontSize: 24, bold: true }] },
+        { type: 'paragraph', children: [{ text: 'Date: ', bold: true, fontFamily: 'Helvetica' }, { text: new Date().toLocaleDateString(undefined, { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' }), fontFamily: 'Helvetica' }] },
+        { type: 'paragraph', children: [{ text: 'Attendees: ', bold: true, fontFamily: 'Helvetica' }, { text: '[Names]', fontFamily: 'Helvetica', color: '#6b7280' }] },
+        { type: 'paragraph', children: [{ text: 'Facilitator: ', bold: true, fontFamily: 'Helvetica' }, { text: '[Name]', fontFamily: 'Helvetica', color: '#6b7280' }] },
+        { type: 'horizontal-rule', children: [{ text: '' }] },
+        { type: 'heading-two', children: [{ text: 'Agenda', fontFamily: 'Helvetica', fontSize: 16, bold: true }] },
+        { type: 'numbered-list', children: [
+            { type: 'list-item', children: [{ text: '[Agenda item 1]' }] },
+            { type: 'list-item', children: [{ text: '[Agenda item 2]' }] },
+            { type: 'list-item', children: [{ text: '[Agenda item 3]' }] },
+        ]},
+        { type: 'heading-two', children: [{ text: 'Discussion', fontFamily: 'Helvetica', fontSize: 16, bold: true }] },
+        { type: 'bulleted-list', children: [
+            { type: 'list-item', children: [{ text: '[Key point or decision]' }] },
+            { type: 'list-item', children: [{ text: '[Key point or decision]' }] },
+        ]},
+        { type: 'heading-two', children: [{ text: 'Action Items', fontFamily: 'Helvetica', fontSize: 16, bold: true }] },
+        { type: 'table', children: [
+            { type: 'table-row', children: [
+                { type: 'table-cell', header: true, backgroundColor: '#dbeafe', children: [{ text: 'Owner', bold: true }] },
+                { type: 'table-cell', header: true, backgroundColor: '#dbeafe', children: [{ text: 'Action', bold: true }] },
+                { type: 'table-cell', header: true, backgroundColor: '#dbeafe', children: [{ text: 'Due', bold: true }] },
+            ]},
+            { type: 'table-row', children: [
+                { type: 'table-cell', children: [{ text: '' }] },
+                { type: 'table-cell', children: [{ text: '' }] },
+                { type: 'table-cell', children: [{ text: '' }] },
+            ]},
+            { type: 'table-row', children: [
+                { type: 'table-cell', children: [{ text: '' }] },
+                { type: 'table-cell', children: [{ text: '' }] },
+                { type: 'table-cell', children: [{ text: '' }] },
+            ]},
+        ]},
+        { type: 'heading-two', children: [{ text: 'Next Meeting', fontFamily: 'Helvetica', fontSize: 16, bold: true }] },
+        { type: 'paragraph', children: [{ text: '[Date, time, and location]', fontFamily: 'Helvetica', color: '#6b7280' }] },
+    ],
+    'Project Proposal': [
+        { type: 'heading-one', align: 'center', children: [{ text: '[Project Name]', fontFamily: 'Helvetica', fontSize: 26, bold: true }] },
+        { type: 'paragraph', align: 'center', children: [{ text: 'Prepared by [Name] — ', fontFamily: 'Helvetica', fontSize: 12, color: '#6b7280' }, { text: new Date().toLocaleDateString(undefined, { year: 'numeric', month: 'long', day: 'numeric' }), fontFamily: 'Helvetica', fontSize: 12, color: '#6b7280' }] },
+        { type: 'table-of-contents', children: [{ text: '' }] },
+        { type: 'heading-two', children: [{ text: 'Executive Summary', fontFamily: 'Helvetica', fontSize: 16, bold: true }] },
+        { type: 'paragraph', children: [{ text: 'One paragraph: the problem, the proposed solution, and the expected impact. Write this last.', fontFamily: 'Helvetica' }] },
+        { type: 'heading-two', children: [{ text: 'Goals', fontFamily: 'Helvetica', fontSize: 16, bold: true }] },
+        { type: 'bulleted-list', children: [
+            { type: 'list-item', children: [{ text: '[Measurable goal 1]' }] },
+            { type: 'list-item', children: [{ text: '[Measurable goal 2]' }] },
+        ]},
+        { type: 'heading-two', children: [{ text: 'Timeline', fontFamily: 'Helvetica', fontSize: 16, bold: true }] },
+        { type: 'table', children: [
+            { type: 'table-row', children: [
+                { type: 'table-cell', header: true, backgroundColor: '#dcfce7', children: [{ text: 'Phase', bold: true }] },
+                { type: 'table-cell', header: true, backgroundColor: '#dcfce7', children: [{ text: 'Deliverable', bold: true }] },
+                { type: 'table-cell', header: true, backgroundColor: '#dcfce7', children: [{ text: 'Target Date', bold: true }] },
+            ]},
+            { type: 'table-row', children: [
+                { type: 'table-cell', children: [{ text: 'Discovery' }] },
+                { type: 'table-cell', children: [{ text: '[Deliverable]' }] },
+                { type: 'table-cell', children: [{ text: '[Date]' }] },
+            ]},
+            { type: 'table-row', children: [
+                { type: 'table-cell', children: [{ text: 'Build' }] },
+                { type: 'table-cell', children: [{ text: '[Deliverable]' }] },
+                { type: 'table-cell', children: [{ text: '[Date]' }] },
+            ]},
+            { type: 'table-row', children: [
+                { type: 'table-cell', children: [{ text: 'Launch' }] },
+                { type: 'table-cell', children: [{ text: '[Deliverable]' }] },
+                { type: 'table-cell', children: [{ text: '[Date]' }] },
+            ]},
+        ]},
+        { type: 'heading-two', children: [{ text: 'Budget', fontFamily: 'Helvetica', fontSize: 16, bold: true }] },
+        { type: 'paragraph', children: [{ text: 'Summarize the costs and what each buys. Attach detail as needed.', fontFamily: 'Helvetica' }] },
+        { type: 'heading-two', children: [{ text: 'Risks & Mitigations', fontFamily: 'Helvetica', fontSize: 16, bold: true }] },
+        { type: 'bulleted-list', children: [
+            { type: 'list-item', children: [{ text: '[Risk]', bold: true }, { text: ' — [mitigation]' }] },
+        ]},
+    ],
+    'Invoice': [
+        { type: 'heading-one', align: 'right', children: [{ text: 'INVOICE', fontFamily: 'Helvetica', fontSize: 30, bold: true, color: '#1d4ed8' }] },
+        { type: 'paragraph', align: 'right', children: [{ text: 'Invoice #: [0001]   Date: ', fontFamily: 'Helvetica', fontSize: 11 }, { text: new Date().toLocaleDateString(), fontFamily: 'Helvetica', fontSize: 11 }] },
+        { type: 'paragraph', children: [{ text: 'From: ', bold: true, fontFamily: 'Helvetica' }, { text: '[Your Name / Company, Address, Email]', fontFamily: 'Helvetica', color: '#6b7280' }] },
+        { type: 'paragraph', children: [{ text: 'Bill To: ', bold: true, fontFamily: 'Helvetica' }, { text: '[Client Name, Company, Address]', fontFamily: 'Helvetica', color: '#6b7280' }] },
+        { type: 'paragraph', children: [{ text: '' }] },
+        { type: 'table', children: [
+            { type: 'table-row', children: [
+                { type: 'table-cell', header: true, backgroundColor: '#dbeafe', width: 320, children: [{ text: 'Description', bold: true }] },
+                { type: 'table-cell', header: true, backgroundColor: '#dbeafe', children: [{ text: 'Qty', bold: true }] },
+                { type: 'table-cell', header: true, backgroundColor: '#dbeafe', children: [{ text: 'Rate', bold: true }] },
+                { type: 'table-cell', header: true, backgroundColor: '#dbeafe', children: [{ text: 'Amount', bold: true }] },
+            ]},
+            { type: 'table-row', children: [
+                { type: 'table-cell', children: [{ text: '[Service or item]' }] },
+                { type: 'table-cell', children: [{ text: '1' }] },
+                { type: 'table-cell', children: [{ text: '$0.00' }] },
+                { type: 'table-cell', children: [{ text: '$0.00' }] },
+            ]},
+            { type: 'table-row', children: [
+                { type: 'table-cell', children: [{ text: '[Service or item]' }] },
+                { type: 'table-cell', children: [{ text: '1' }] },
+                { type: 'table-cell', children: [{ text: '$0.00' }] },
+                { type: 'table-cell', children: [{ text: '$0.00' }] },
+            ]},
+            { type: 'table-row', children: [
+                { type: 'table-cell', colSpan: 3, backgroundColor: '#f3f4f6', children: [{ text: 'Total', bold: true }] },
+                { type: 'table-cell', backgroundColor: '#f3f4f6', children: [{ text: '$0.00', bold: true }] },
+            ]},
+        ]},
+        { type: 'paragraph', children: [{ text: '' }] },
+        { type: 'paragraph', children: [{ text: 'Payment Terms: ', bold: true, fontFamily: 'Helvetica', fontSize: 11 }, { text: 'Due within 30 days. [Payment instructions / bank details]', fontFamily: 'Helvetica', fontSize: 11, color: '#6b7280' }] },
+        { type: 'paragraph', children: [{ text: 'Thank you for your business.', italic: true, fontFamily: 'Helvetica', fontSize: 11 }] },
+    ],
+    'Cover Letter': [
+        { type: 'paragraph', align: 'right', children: [{ text: '[Your Name]', bold: true, fontFamily: 'Georgia', fontSize: 12 }] },
+        { type: 'paragraph', align: 'right', children: [{ text: '[Email] • [Phone] • [City, State]', fontFamily: 'Georgia', fontSize: 11, color: '#6b7280' }] },
+        { type: 'paragraph', children: [{ text: new Date().toLocaleDateString(undefined, { year: 'numeric', month: 'long', day: 'numeric' }), fontFamily: 'Georgia', fontSize: 12 }] },
+        { type: 'paragraph', children: [{ text: '' }] },
+        { type: 'paragraph', children: [{ text: 'Dear [Hiring Manager / Name],', fontFamily: 'Georgia', fontSize: 12 }] },
+        { type: 'paragraph', children: [{ text: 'Open with the role you are applying for and one sentence on why you are an unusually good fit. Lead with your strongest, most specific claim.', fontFamily: 'Georgia', fontSize: 12 }] },
+        { type: 'paragraph', children: [{ text: 'In the middle paragraph, connect one or two concrete accomplishments to the needs in the job description. Numbers beat adjectives: ship dates, growth, savings.', fontFamily: 'Georgia', fontSize: 12 }] },
+        { type: 'paragraph', children: [{ text: 'Close by stating your enthusiasm and availability for a conversation, and thank the reader for their time.', fontFamily: 'Georgia', fontSize: 12 }] },
+        { type: 'paragraph', children: [{ text: '' }] },
+        { type: 'paragraph', children: [{ text: 'Sincerely,', fontFamily: 'Georgia', fontSize: 12 }] },
+        { type: 'paragraph', children: [{ text: '[Your Name]', bold: true, fontFamily: 'Georgia', fontSize: 12 }] },
+    ],
+    'Weekly Planner': [
+        { type: 'heading-one', align: 'center', children: [{ text: 'Weekly Planner', fontFamily: 'Helvetica', fontSize: 24, bold: true }] },
+        { type: 'paragraph', align: 'center', children: [{ text: 'Week of ', fontFamily: 'Helvetica', color: '#6b7280' }, { text: '[date]', fontFamily: 'Helvetica', color: '#6b7280' }] },
+        { type: 'table', children: [
+            { type: 'table-row', children: [
+                { type: 'table-cell', header: true, backgroundColor: '#ede9fe', width: 140, children: [{ text: 'Day', bold: true }] },
+                { type: 'table-cell', header: true, backgroundColor: '#ede9fe', children: [{ text: 'Top Priorities', bold: true }] },
+            ]},
+            ...['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'].map(day => ({
+                type: 'table-row',
+                children: [
+                    { type: 'table-cell', backgroundColor: '#f9fafb', children: [{ text: day, bold: true }] },
+                    { type: 'table-cell', children: [{ text: '' }] },
+                ],
+            })),
+        ]},
+        { type: 'heading-two', children: [{ text: 'Notes', fontFamily: 'Helvetica', fontSize: 16, bold: true }] },
+        { type: 'paragraph', children: [{ text: '' }] },
+    ],
+};
+
+export const templateDescriptions: Record<string, string> = {
+    'Blank': 'An empty page. Start from nothing.',
+    'Software Spec': 'Requirements doc with architecture, features, and milestones.',
+    'Business Memo': 'Internal memo with summary, context, and action items.',
+    'MLA Style': 'Double-spaced academic paper with a Works Cited page.',
+    'Résumé': 'Clean one-page résumé with experience and education.',
+    'Academic Essay': 'Essay scaffold with a live table of contents and references.',
+    'Business Letter': 'Formal letter in block format, dated today.',
+    'Novel Chapter': 'Manuscript-style chapter with scene-break rules.',
+    'Meeting Notes': 'Agenda, discussion, and an action-item tracker table.',
+    'Project Proposal': 'Pitch with goals, timeline table, budget, and risks.',
+    'Invoice': 'Billing table with totals and payment terms.',
+    'Cover Letter': 'Three-paragraph application letter that gets to the point.',
+    'Weekly Planner': 'Seven-day priority grid plus a notes section.',
+};
+
+/** Page settings some templates come with (merged over the defaults). */
+export const templateHeaderFooter: Record<string, { headerText?: string; headerAlign?: 'left' | 'center' | 'right'; footerText?: string }> = {
+    'MLA Style': { headerText: 'Lastname {page}', headerAlign: 'right' },
+    'Academic Essay': { footerText: '{page}' },
+    'Novel Chapter': { footerText: '{page}' },
+};

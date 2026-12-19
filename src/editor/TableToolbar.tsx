@@ -70,6 +70,8 @@ const TableToolbar = () => {
 
   const table = getActiveTable(editor);
 
+  // Runs after every render on purpose: it repositions the toolbar to follow the selection.
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   useEffect(() => {
     const el = ref.current;
     if (!el) return;

@@ -8,6 +8,7 @@ import { PublisherGithub } from '@electron-forge/publisher-github';
 import ForkTsCheckerWebpackPlugin from 'fork-ts-checker-webpack-plugin';
 import * as fs from 'fs';
 import * as path from 'path';
+import { NormalModuleReplacementPlugin } from 'webpack';
 
 const config: ForgeConfig = {
   packagerConfig: {
@@ -19,6 +20,19 @@ const config: ForgeConfig = {
     icon: './assets/icon',
     // Ship the square logo so the runtime window/taskbar icon can load it.
     extraResource: ['./assets/icon-square.png'],
+    // macOS: double-clicking a .scribe file opens Scribe (Windows does this
+    // through the installer, see src/main/squirrel.ts).
+    extendInfo: {
+      CFBundleDocumentTypes: [
+        { CFBundleTypeName: 'Scribe Document', CFBundleTypeRole: 'Editor', LSHandlerRank: 'Owner', CFBundleTypeExtensions: ['scribe'] },
+        {
+          CFBundleTypeName: 'Document',
+          CFBundleTypeRole: 'Editor',
+          LSHandlerRank: 'Alternate',
+          CFBundleTypeExtensions: ['docx', 'md', 'markdown', 'txt', 'rtf', 'odt', 'html', 'htm'],
+        },
+      ],
+    },
   },
   rebuildConfig: {},
   // The webpack plugin ships only the .webpack bundle, so node_modules is
@@ -37,7 +51,12 @@ const config: ForgeConfig = {
       }
     },
   },
-  makers: [new MakerSquirrel({}), new MakerZIP({}, ['darwin']), new MakerRpm({}), new MakerDeb({})],
+  makers: [
+    new MakerSquirrel({}),
+    new MakerZIP({}, ['darwin']),
+    new MakerRpm({ options: { mimeType: ['application/x-scribe', 'application/vnd.openxmlformats-officedocument.wordprocessingml.document', 'text/markdown'] } }),
+    new MakerDeb({ options: { mimeType: ['application/x-scribe', 'application/vnd.openxmlformats-officedocument.wordprocessingml.document', 'text/markdown'] } }),
+  ],
   // --- Auto-update publishing -------------------------------------------
   // The app's updater (src/index.ts) pulls from update.electronjs.org, which
   // serves the public GitHub Releases of this repo. To ship an update users get
@@ -98,6 +117,11 @@ const config: ForgeConfig = {
                 test: /\.css$/,
                 use: [{ loader: 'style-loader' }, { loader: 'css-loader' }, { loader: 'postcss-loader' }],
               },
+              // Small images (the app icon in the title bar) are inlined as data: URLs.
+              {
+                test: /\.png$/,
+                type: 'asset/inline',
+              },
             ],
           },
           plugins: [new ForkTsCheckerWebpackPlugin({
@@ -119,6 +143,16 @@ const config: ForgeConfig = {
             name: 'main_window',
             preload: {
               config: {
+                // The window is sandboxed, and Electron 45's sandboxed preload has no Node
+                // `events` module. Only the dev server's hot-reload client needs it (via
+                // webpack/hot/emitter.js), so swap that file for a shim that bundles the
+                // npm package. Matched after resolution, so relative imports are caught too.
+                plugins: [
+                  new NormalModuleReplacementPlugin(
+                    /[\\/]webpack[\\/]hot[\\/]emitter\.js$/,
+                    path.resolve(__dirname, 'webpack.hot-emitter-shim.js')
+                  ),
+                ],
                 module: {
                   rules: [
                     {

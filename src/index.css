@@ -3,18 +3,12 @@
 @tailwind utilities;
 
 body {
-    -webkit-font-smoothing: antialiased;
-    -moz-osx-font-smoothing: grayscale;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
 }
 
-/* Smooth transitions for theme/background changes */
-html, body, .page {
-  transition: background-color 220ms ease, color 220ms ease, box-shadow 220ms ease;
-}
-
-/* Toolbar helper */
-.toolbar {
-  @apply flex items-center justify-between px-4 py-2 bg-white dark:bg-gray-800;
+html, body, .scribe-sheet {
+  transition: background-color 220ms ease, color 220ms ease;
 }
 
 @keyframes fadeIn {
@@ -28,50 +22,146 @@ html, body, .page {
   100% { transform: translateX(420%) skewX(-20deg); }
 }
 
-@layer components {
-    .page {
-        @apply bg-white;
-        width: 8.5in;
-        min-height: 11in;
-        padding: 1in;
-        margin: 1.5rem auto;
-        border-radius: 3px;
-        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08), 0 12px 32px rgba(0, 0, 0, 0.14);
-    }
-
-    .dark .page {
-        @apply bg-gray-800 text-gray-200;
-    }
-
-    .striped-table tr:nth-child(even) {
-        @apply bg-gray-100;
-    }
-
-    .dark .striped-table tr:nth-child(even) {
-        @apply bg-gray-700;
-    }
+@keyframes tourPulse {
+  0%   { box-shadow: 0 0 0 0 rgba(59, 130, 246, 0.55); }
+  70%  { box-shadow: 0 0 0 10px rgba(59, 130, 246, 0); }
+  100% { box-shadow: 0 0 0 0 rgba(59, 130, 246, 0); }
 }
 
+/* ------------------------------------------------------------------------ */
+/* The document. Typography matches the exports (Calibri 12pt, Word-like    */
+/* single spacing), so what you see is what prints.                         */
+/* ------------------------------------------------------------------------ */
 
-@media print {
-  body {
-    background-color: white;
-  }
-  .page {
-    width: 100%;
-    min-height: unset;
-    margin: 0;
-    padding: 0.5in;
-    box-shadow: none;
-    border: none;
-  }
-  .printable, .printable * {
-    visibility: visible;
-  }
-  .printable {
-    position: static;
-  }
-  body * {
-    visibility: hidden;
-  }
+.scribe-doc {
+  font-family: Calibri, Carlito, 'Segoe UI', Arial, sans-serif;
+  font-size: 12pt;
+  line-height: normal;
+  /* Tab stops every half inch, like Word. */
+  tab-size: 0.5in;
+  -moz-tab-size: 0.5in;
+  outline: none;
+  overflow-wrap: break-word;
+  /* A flex column keeps every block's margins separate (no collapsing),
+     which page view relies on to move blocks to the next page exactly. */
+  display: flex;
+  flex-direction: column;
 }
+
+.scribe-doc > * { margin-top: 0; }
+.scribe-doc p { margin: 0 0 0.5em; }
+.scribe-doc h1, .scribe-doc h2, .scribe-doc h3 { margin: 0 0 0.4em; font-weight: 700; line-height: 1.2; }
+.scribe-doc h1 { font-size: 2em; }
+.scribe-doc h2 { font-size: 1.5em; }
+.scribe-doc h3 { font-size: 1.17em; }
+
+.scribe-quote {
+  border-left: 4px solid #d1d5db;
+  padding: 2px 0 2px 16px;
+  margin: 0 0 0.5em;
+  font-style: italic;
+  color: #6b7280;
+}
+.dark .scribe-quote { border-color: #4b5563; color: #9ca3af; }
+
+.scribe-code {
+  font-family: 'Cascadia Mono', Consolas, 'Courier New', monospace;
+  font-size: 0.9em;
+  padding: 1px 4px;
+  border-radius: 4px;
+  background: rgba(127, 127, 127, 0.15);
+}
+
+/* Lists: markers outside the text, nested levels change marker style. */
+.scribe-doc ul, .scribe-doc ol { padding-left: 40px; margin: 0 0 0.5em; list-style-position: outside; }
+.scribe-doc li ul, .scribe-doc li ol { margin: 0; }
+.scribe-doc ul { list-style-type: disc; }
+.scribe-doc ul ul { list-style-type: circle; }
+.scribe-doc ul ul ul { list-style-type: square; }
+.scribe-doc ol { list-style-type: decimal; }
+.scribe-doc ol ol { list-style-type: lower-alpha; }
+.scribe-doc ol ol ol { list-style-type: lower-roman; }
+.scribe-doc li > p { margin: 0; }
+
+/* Checklists: a block with the box hanging in the left gutter (not flex,
+   so the lines can still break across pages). */
+.scribe-check { position: relative; padding-left: 1.6em; margin: 0 0 0.25em; }
+.scribe-check-box { position: absolute; left: 0; top: 0.15em; user-select: none; }
+.scribe-check-box input { width: 1em; height: 1em; cursor: pointer; accent-color: #2563eb; }
+.scribe-check[data-checked='true'] .scribe-check-text { text-decoration: line-through; color: #9ca3af; }
+
+.scribe-table { margin: 0 0 0.5em; }
+.striped-table tr:nth-child(even) { background-color: #f3f4f6; }
+.dark .striped-table tr:nth-child(even) { background-color: #374151; }
+
+.scribe-hr { padding: 8px 0; }
+.scribe-image { margin: 0 0 0.5em; }
+
+.scribe-footnotes { margin-top: 1.5em; padding-top: 0.75em; border-top: 2px solid #d1d5db; font-size: 0.9em; }
+.dark .scribe-footnotes { border-color: #4b5563; }
+.scribe-footnote { margin: 0 0 0.35em; }
+.scribe-footnote-number { font-weight: 700; margin-right: 0.4em; user-select: none; }
+
+/* Manual page break, continuous view: a band that reads as a sheet edge. */
+.scribe-pagebreak { margin: 1.5rem calc(-1 * var(--scribe-mr, 1in)) 1.5rem calc(-1 * var(--scribe-ml, 1in)); }
+.scribe-pagebreak-band {
+  height: 2.5rem;
+  display: flex; align-items: center; justify-content: center;
+  background: rgba(127, 127, 127, 0.12);
+  border-top: 1px dashed rgba(127, 127, 127, 0.5);
+  border-bottom: 1px dashed rgba(127, 127, 127, 0.5);
+  user-select: none;
+}
+.scribe-pagebreak-band span, .scribe-pagebreak-label span {
+  font-size: 10px; letter-spacing: 0.15em; text-transform: uppercase; color: #9ca3af;
+}
+/* Page view: just a slim marker; pagination moves what follows to the next page. */
+.scribe-pagebreak-paged { margin: 0; }
+.scribe-pagebreak-label {
+  display: flex; align-items: center; gap: 8px; height: 18px; user-select: none;
+}
+.scribe-pagebreak-label::before, .scribe-pagebreak-label::after {
+  content: ''; flex: 1; border-top: 1px dashed rgba(127, 127, 127, 0.45);
+}
+.scribe-pagebreak-band.is-selected, .scribe-pagebreak-label.is-selected { outline: 2px solid #93c5fd; outline-offset: 2px; }
+
+/* Find & replace highlights. */
+.scribe-find-match { background-color: rgba(250, 204, 21, 0.45); border-radius: 2px; }
+.scribe-find-current { background-color: rgba(249, 115, 22, 0.65); border-radius: 2px; }
+
+/* Page view: a block that breaks across pages gets a full-width float whose
+   shape covers the gap between pages; lines that would fall in the gap move
+   below it, onto the next page. */
+[data-pg-split]::before {
+  content: '';
+  float: left;
+  width: 100%;
+  height: var(--pg-h);
+  shape-outside: var(--pg-shape);
+  pointer-events: none;
+}
+
+/* Format painter armed. */
+.scribe-painting, .scribe-painting * { cursor: copy !important; }
+
+/* Pages */
+.scribe-sheet {
+  position: absolute;
+  left: 0;
+  border-radius: 2px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08), 0 10px 28px rgba(0, 0, 0, 0.14);
+}
+.scribe-hf {
+  position: absolute;
+  font-family: Calibri, Carlito, Arial, sans-serif;
+  font-size: 10pt;
+  color: #6b7280;
+  white-space: pre;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  pointer-events: none;
+  user-select: none;
+}
+
+/* Tutorial spotlight target. */
+.scribe-tour-target { position: relative; z-index: 61; border-radius: 8px; animation: tourPulse 1.6s ease-out infinite; }

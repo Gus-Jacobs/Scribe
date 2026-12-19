@@ -9,6 +9,7 @@ import {
   TableCellElement,
   TableRowElement,
 } from './CustomTypes';
+import { DocSettings, DEFAULT_DOC_SETTINGS, HFAlign, PAGE_SIZES, PageSizeName, normalizeSettings } from './shared/document';
 
 /**
  * DOCX -> Slate import.
@@ -22,7 +23,7 @@ import {
  *
  * Unit conversions (mirrors of the export pipeline):
  *   w:sz (half-points)  -> pt  = sz / 2
- *   w:ind (twips)       -> indent units = twips / 600   (1 unit = 40px)
+ *   w:ind (twips)       -> indent steps = twips / 720   (1 step = 0.5in)
  *   w:spacing line      -> lineHeight   = line / 240
  *   wp:extent (EMU)     -> px  = emu / 9525
  *   dxa (twips)         -> px  = dxa / 15
@@ -177,7 +178,9 @@ const parseRun = (run: XmlNode, ctx: ParseContext): InlineItem[] => {
   for (const el of elements(run)) {
     switch (el.name) {
       case 'w:t':
-        items.push({ text: textContent(el), ...marks });
+        // Our exporter writes runs of spaces as non-breaking spaces so Word
+        // keeps them; turn them back into ordinary spaces for editing.
+        items.push({ text: textContent(el).replace(/\u00a0/g, ' '), ...marks });
         break;
       case 'w:br':
         if (attr(el, 'w:type') === 'page') items.push({ pageBreak: true });
@@ -311,6 +314,7 @@ const parseParagraph = (p: XmlNode, ctx: ParseContext): ParsedBlock[] => {
   const ind = child(pPr, 'w:ind');
   const left = parseInt(attr(ind, 'w:left') ?? attr(ind, 'w:start') ?? '', 10);
   const hanging = parseInt(attr(ind, 'w:hanging') ?? '', 10);
+  const firstLine = parseInt(attr(ind, 'w:firstLine') ?? '', 10);
 
   // html-to-docx flattens <blockquote> to exactly `ind left=284 + jc both`;
   // recognize that signature and restore the block-quote element.
@@ -319,9 +323,14 @@ const parseParagraph = (p: XmlNode, ctx: ParseContext): ParsedBlock[] => {
     delete blockProps.align;
   } else if (hanging > 0) {
     blockProps.hangingIndent = true;
-  } else if (left > 0) {
-    const units = Math.round(left / 600);
+    const units = Math.round(((left || 0) - hanging) / 720);
     if (units > 0) blockProps.indent = Math.min(units, 12);
+  } else {
+    if (left > 0) {
+      const units = Math.round(left / 720);
+      if (units > 0) blockProps.indent = Math.min(units, 12);
+    }
+    if (firstLine > 0) blockProps.firstLineIndent = true;
   }
 
   const styleType =
@@ -378,11 +387,40 @@ const parseParagraph = (p: XmlNode, ctx: ParseContext): ParsedBlock[] => {
     if (isGlyphRule || isBorderRule) {
       return { type: 'horizontal-rule', children: [{ text: '' }] } as CustomElement;
     }
-    return segment;
+    return toChecklist(segment);
   });
 
   out.push(...finalSegments.map(block => ({ block, list })));
   return out;
+};
+
+/**
+ * Our exporter writes a checklist item as "☐ text" / "☑ text" (checked items
+ * struck through in grey). Restore the live checklist item on import.
+ */
+const toChecklist = (segment: CustomElement): CustomElement => {
+  if (segment.type !== 'paragraph') return segment;
+  const kids = segment.children as (CustomText | CustomElement)[];
+  const first = kids[0] as CustomText | undefined;
+  if (!first || first.text === undefined) return segment;
+  const match = first.text.match(/^\s*([☐☑☒])[\s\u00a0]?/);
+  if (!match) return segment;
+  const checked = match[1] !== '☐';
+  const rest = [{ ...first, text: first.text.slice(match[0].length) }, ...kids.slice(1)].map(child => {
+    const t = child as CustomText;
+    if (!checked || t.text === undefined) return child;
+    // Drop the "done" styling the exporter added; the editor renders it itself.
+    const { strikethrough: _s, color, ...marks } = t;
+    return color && color.toLowerCase() !== '#6b7280' ? { ...marks, color } : marks;
+  });
+  const cleaned = rest.filter((c, i) => i === 0 || (c as CustomText).text !== '' || (c as CustomText).text === undefined);
+  const { type: _t, ...props } = segment as CustomElement & Record<string, unknown>;
+  return {
+    ...props,
+    type: 'check-list-item',
+    checked,
+    children: (cleaned.length > 0 ? cleaned : [{ text: '' }]) as CustomText[],
+  } as CustomElement;
 };
 
 // --- Tables ---
@@ -659,8 +697,149 @@ const parseFootnotes = (xml: string | null, ctx: ParseContext): void => {
   }
 };
 
+// --- Section settings: page size, margins, header and footer ---
+
+/**
+ * Some writers (including html-to-docx) emit header/footer parts with an
+ * unprefixed default namespace (<hdr><p><r><t>) and ad-hoc attribute
+ * prefixes (ns1:val). Normalize to the usual w: names before reading.
+ */
+const withWordPrefixes = (node: XmlNode): XmlNode => {
+  if (node.type !== 'tag' && node.type !== 'root') return node;
+  const name = node.name && !node.name.includes(':') ? `w:${node.name}` : node.name;
+  const attribs: Record<string, string> = {};
+  for (const [key, value] of Object.entries(node.attribs ?? {})) {
+    if (key === 'xmlns' || key.startsWith('xmlns:') || key.startsWith('xml:')) attribs[key] = value;
+    else attribs[key.includes(':') ? key.replace(/^ns\d+:/, 'w:') : `w:${key}`] = value;
+  }
+  return { ...node, name, attribs, children: (node.children ?? []).map(withWordPrefixes) };
+};
+
+/** Header/footer text with PAGE / NUMPAGES fields turned into {page} / {pages}. */
+const headerFooterText = (rawRoot: XmlNode): { text: string; align: HFAlign } | null => {
+  const root = withWordPrefixes(rawRoot);
+  const container = descendant(root, 'w:hdr') ?? descendant(root, 'w:ftr') ?? root;
+  const paragraphs = childAll(container, 'w:p');
+  const lines: string[] = [];
+  let align: HFAlign = 'left';
+  for (const p of paragraphs) {
+    let line = '';
+    let inField = false;
+    let fieldInstr = '';
+    let showingResult = false;
+    const walk = (nodes: XmlNode[]) => {
+      for (const el of nodes) {
+        if (el.name === 'w:fldSimple') {
+          const instr = (attr(el, 'w:instr') ?? '').trim().split(/\s+/)[0].toUpperCase();
+          if (instr === 'PAGE') line += '{page}';
+          else if (instr === 'NUMPAGES' || instr === 'SECTIONPAGES') line += '{pages}';
+          else walk(elements(el));
+          continue;
+        }
+        if (el.name === 'w:r') {
+          for (const r of elements(el)) {
+            if (r.name === 'w:fldChar') {
+              const type = attr(r, 'w:fldCharType');
+              if (type === 'begin') { inField = true; fieldInstr = ''; showingResult = false; }
+              else if (type === 'separate') {
+                showingResult = true;
+                const instr = fieldInstr.trim().split(/\s+/)[0]?.toUpperCase();
+                if (instr === 'PAGE') line += '{page}';
+                else if (instr === 'NUMPAGES' || instr === 'SECTIONPAGES') line += '{pages}';
+              } else if (type === 'end') { inField = false; showingResult = false; }
+            } else if (r.name === 'w:instrText' && inField) {
+              fieldInstr += textContent(r);
+            } else if (r.name === 'w:t' && !(inField && showingResult)) {
+              line += textContent(r).replace(/\u00a0/g, ' ');
+            } else if (r.name === 'w:tab') {
+              line += '    ';
+            }
+          }
+          continue;
+        }
+        if (el.name === 'w:hyperlink' || el.name === 'w:smartTag' || el.name === 'w:ins') walk(elements(el));
+      }
+    };
+    walk(elements(p));
+    if (line.trim() !== '') {
+      lines.push(line.trim());
+      const jc = val(child(child(p, 'w:pPr'), 'w:jc'));
+      align = jc === 'center' ? 'center' : jc === 'right' || jc === 'end' ? 'right' : 'left';
+    }
+  }
+  return lines.length > 0 ? { text: lines.join('  '), align } : null;
+};
+
+const nearestPageSize = (wIn: number, hIn: number): PageSizeName => {
+  let best: PageSizeName = 'letter';
+  let bestDist = Infinity;
+  for (const [name, size] of Object.entries(PAGE_SIZES) as [PageSizeName, { width: number; height: number }][]) {
+    const dist = Math.abs(size.width - wIn) + Math.abs(size.height - hIn);
+    if (dist < bestDist) { bestDist = dist; best = name; }
+  }
+  return best;
+};
+
+const parseSectionSettings = async (
+  body: XmlNode,
+  rels: Map<string, string>,
+  zip: JSZip
+): Promise<DocSettings> => {
+  const settings: DocSettings = JSON.parse(JSON.stringify(DEFAULT_DOC_SETTINGS));
+  const sectPr = child(body, 'w:sectPr') ?? descendant(body, 'w:sectPr');
+  if (!sectPr) return settings;
+
+  const pgSz = child(sectPr, 'w:pgSz');
+  const w = parseInt(attr(pgSz, 'w:w') ?? '', 10);
+  const h = parseInt(attr(pgSz, 'w:h') ?? '', 10);
+  if (w > 0 && h > 0) {
+    const landscape = attr(pgSz, 'w:orient') === 'landscape' || w > h;
+    settings.page.orientation = landscape ? 'landscape' : 'portrait';
+    const [shortIn, longIn] = [Math.min(w, h) / 1440, Math.max(w, h) / 1440];
+    settings.page.size = nearestPageSize(shortIn, longIn);
+  }
+  const pgMar = child(sectPr, 'w:pgMar');
+  const margin = (name: string, fallback: number) => {
+    const v = parseInt(attr(pgMar, name) ?? '', 10);
+    return Number.isFinite(v) && v >= 0 ? Math.round((v / 1440) * 100) / 100 : fallback;
+  };
+  if (pgMar) {
+    settings.page.margins = {
+      top: margin('w:top', 1),
+      right: margin('w:right', 1),
+      bottom: margin('w:bottom', 1),
+      left: margin('w:left', 1),
+    };
+  }
+
+  settings.headerFooter.differentFirstPage = isOn(child(sectPr, 'w:titlePg'));
+  const readPart = async (refName: string): Promise<{ text: string; align: HFAlign } | null> => {
+    const refs = childAll(sectPr, refName);
+    const ref = refs.find(r => (attr(r, 'w:type') ?? 'default') === 'default') ?? refs[0];
+    const target = ref ? rels.get(attr(ref, 'r:id') ?? '') : undefined;
+    if (!target) return null;
+    const file = zip.file(`word/${target.replace(/^\.\//, '')}`);
+    if (!file) return null;
+    try {
+      return headerFooterText(parseXml(await file.async('string')));
+    } catch {
+      return null;
+    }
+  };
+  const header = await readPart('w:headerReference');
+  const footer = await readPart('w:footerReference');
+  if (header) { settings.headerFooter.headerText = header.text; settings.headerFooter.headerAlign = header.align; }
+  if (footer) { settings.headerFooter.footerText = footer.text; settings.headerFooter.footerAlign = footer.align; }
+  return normalizeSettings(settings);
+};
+
+export interface ParsedDocx {
+  content: CustomElement[];
+  settings: DocSettings;
+}
+
 // --- Native entry point ---
-const parseDocxNative = async (buffer: Buffer): Promise<CustomElement[]> => {
+const parseDocxNative = async (buffer: Buffer): Promise<ParsedDocx> => {
   const zip = await JSZip.loadAsync(buffer);
   const read = (path: string): Promise<string | null> =>
     zip.file(path)?.async('string') ?? Promise.resolve(null);
@@ -684,6 +863,12 @@ const parseDocxNative = async (buffer: Buffer): Promise<CustomElement[]> => {
   if (!body) throw new Error('DOCX document has no body.');
 
   let blocks = parseBlocks(elements(body), ctx);
+  let settings: DocSettings;
+  try {
+    settings = await parseSectionSettings(body, rels, zip);
+  } catch {
+    settings = normalizeSettings(null);
+  }
 
   // html-to-docx prepends one empty paragraph to every export; trim a single
   // leading blank so our own files do not grow a blank line per round trip.
@@ -710,7 +895,7 @@ const parseDocxNative = async (buffer: Buffer): Promise<CustomElement[]> => {
     });
   }
 
-  return blocks.length > 0 ? blocks : [BLANK_PARAGRAPH()];
+  return { content: blocks.length > 0 ? blocks : [BLANK_PARAGRAPH()], settings };
 };
 
 // --- Mammoth fallback (semantic HTML; loses visual styling but very tolerant) ---
@@ -753,7 +938,7 @@ const htmlMarks = (node: DomNode, inherited: Marks): Marks => {
 
 const deserializeHtmlNode = (node: DomNode, inherited: Marks): SlateNode | SlateNode[] | null => {
   if (node.type === 'text') {
-    const text = (node.data ?? '').replace(/[\n\r\t]+/g, ' ');
+    const text = (node.data ?? '').replace(/[\n\r\t]+/g, ' ').replace(/\u00a0/g, ' ');
     if (text.trim() === '' && text !== ' ') return null;
     return { text, ...inherited };
   }
@@ -854,11 +1039,11 @@ const parseDocxViaMammoth = async (buffer: Buffer): Promise<CustomElement[]> => 
   return blocks.length > 0 ? blocks : [BLANK_PARAGRAPH()];
 };
 
-export const parseDocxToSlate = async (buffer: Buffer): Promise<CustomElement[]> => {
+export const parseDocxToSlate = async (buffer: Buffer): Promise<ParsedDocx> => {
   try {
     return await parseDocxNative(buffer);
   } catch (error) {
     console.error('Native DOCX parser failed, falling back to mammoth:', error);
-    return parseDocxViaMammoth(buffer);
+    return { content: await parseDocxViaMammoth(buffer), settings: normalizeSettings(null) };
   }
 };
